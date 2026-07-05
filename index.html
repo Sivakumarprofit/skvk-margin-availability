@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>SKVK Margin Availability v5.9</title>
+<title>SKVK Margin Availability v6.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -453,7 +453,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
       <div class="brand">
         <i class="ti ti-chart-candle" style="font-size:22px"></i>
         SKVK <span class="accent">Margin Availability</span>
-        <span class="vbadge">v5.9</span>
+        <span class="vbadge">v6.0</span>
       </div>
     </div>
     <div class="topbar-right">
@@ -2673,7 +2673,7 @@ function wdSetType(type){
   document.getElementById('wdHdrIcon').style.color   = isPayout ? 'var(--red)' : 'var(--green)';
   document.getElementById('wdHdrTitle').textContent  = isPayout ? 'Payout Ledger' : 'Payin Ledger';
   document.getElementById('wdAddBtnLbl').textContent = isPayout ? 'Add Payout' : 'Add Payin';
-  document.getElementById('wdAddBtn').onclick        = isPayout ? openWdModal : openPiModal;
+  document.getElementById('wdAddBtn').onclick        = function(){ isPayout ? openWdModal() : openPiModal(); };
   document.getElementById('wdChartLbl').textContent  = isPayout ? 'Monthly Payouts' : 'Monthly Payins';
   document.getElementById('wdAmtColLbl').textContent     = isPayout ? 'Amount Withdrawn' : 'Amount Paid In';
   document.getElementById('wdFullAmtColLbl').textContent = isPayout ? 'Amount Withdrawn' : 'Amount Paid In';
@@ -2905,9 +2905,10 @@ function renderWdFullHistory(){
 // ── Payout Modal (Add / Edit) ──
 function openWdModal(key){
   populateWdAccountDropdown();
-  wdEditKey = key || null;
+  wdEditKey = (typeof key === 'string') ? key : null;
   var editing = !!wdEditKey;
   var rec = editing ? wdAllData.find(r=>r.key===wdEditKey) : null;
+  if(editing && !rec){ editing = false; wdEditKey = null; }
 
   document.getElementById('wdModalTitle').innerHTML =
     `<i class="ti ti-cash-banknote" style="color:var(--red)"></i> ${editing?'Edit Payout':'Add Payout'}`;
@@ -2958,9 +2959,10 @@ async function saveWithdrawal(){
 // ── Payin Modal (Add / Edit) ──
 function openPiModal(key){
   populatePiAccountDropdown();
-  piEditKey = key || null;
+  piEditKey = (typeof key === 'string') ? key : null;
   var editing = !!piEditKey;
   var rec = editing ? wdAllData.find(r=>r.key===piEditKey) : null;
+  if(editing && !rec){ editing = false; piEditKey = null; }
 
   document.getElementById('piModalTitle').innerHTML =
     `<i class="ti ti-cash-banknote" style="color:var(--green)"></i> ${editing?'Edit Payin':'Add Payin'}`;
