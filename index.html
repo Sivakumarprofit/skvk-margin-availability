@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>SKVK Margin Availability v5.8</title>
+<title>SKVK Margin Availability v5.9</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -453,7 +453,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
       <div class="brand">
         <i class="ti ti-chart-candle" style="font-size:22px"></i>
         SKVK <span class="accent">Margin Availability</span>
-        <span class="vbadge">v5.8</span>
+        <span class="vbadge">v5.9</span>
       </div>
     </div>
     <div class="topbar-right">
@@ -468,7 +468,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
   <div class="tabs">
     <div class="tab active" id="tab-entry"    onclick="goTab('entry')"><i class="ti ti-layout-dashboard"></i> Funds Dashboard</div>
     <div class="tab"        id="tab-slicing"  onclick="goTab('slicing')"><i class="ti ti-chart-pie"></i> Fund Allocation</div>
-    <div class="tab"        id="tab-withdraw" onclick="goTab('withdraw')"><i class="ti ti-cash-banknote"></i> Fund Withdrawal</div>
+    <div class="tab"        id="tab-withdraw" onclick="goTab('withdraw')"><i class="ti ti-cash-banknote"></i> Payin / Payout</div>
     <div class="tab"        id="tab-history"  onclick="goTab('history')"><i class="ti ti-history"></i> Fund History</div>
     <div class="tab"        id="tab-settings" onclick="goTab('settings')"><i class="ti ti-settings"></i> App Settings</div>
   </div>
@@ -723,21 +723,37 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
     </div>
   </div>
 
-  <!-- ══ FUND WITHDRAWAL PANEL ══ -->
+  <!-- ══ PAYIN / PAYOUT PANEL ══ -->
   <div id="panel-withdraw" class="content" style="display:none">
 
     <!-- Header -->
     <div class="wd-ledger-hdr">
-      <h2><i class="ti ti-cash-banknote" style="color:var(--red);font-size:17px"></i> Fund Withdrawal Ledger</h2>
-      <button class="btn navy" onclick="openWdModal()">
-        <i class="ti ti-plus"></i> Add Withdrawal
+      <h2><i class="ti ti-cash-banknote" style="color:var(--red);font-size:17px" id="wdHdrIcon"></i>
+        <span id="wdHdrTitle">Payout Ledger</span></h2>
+      <button class="btn navy" onclick="openWdModal()" id="wdAddBtn">
+        <i class="ti ti-plus"></i> <span id="wdAddBtnLbl">Add Payout</span>
       </button>
+    </div>
+
+    <!-- Payin / Payout radio toggle -->
+    <div class="wd-type-toggle" style="display:flex;gap:0;margin-bottom:16px;border:1px solid var(--border2);
+         border-radius:var(--r);overflow:hidden;width:fit-content">
+      <label class="wd-type-opt" id="wdTypeOptPayout" style="cursor:pointer;padding:8px 20px;font-size:12px;
+             font-weight:700;display:flex;align-items:center;gap:6px;background:var(--red);color:#fff">
+        <input type="radio" name="wdType" value="payout" checked onchange="wdSetType('payout')"
+               style="accent-color:#fff;margin:0"> Payout
+      </label>
+      <label class="wd-type-opt" id="wdTypeOptPayin" style="cursor:pointer;padding:8px 20px;font-size:12px;
+             font-weight:700;display:flex;align-items:center;gap:6px;background:var(--bg2);color:var(--text2)">
+        <input type="radio" name="wdType" value="payin" onchange="wdSetType('payin')"
+               style="accent-color:var(--green);margin:0"> Payin
+      </label>
     </div>
 
     <!-- 12-Month Bar Chart -->
     <div class="wd-chart-card">
       <h3><i class="ti ti-chart-bar" style="color:var(--blue)"></i>
-        Monthly Withdrawals —
+        <span id="wdChartLbl">Monthly Payouts</span> —
         <span id="wdChartYear" style="color:var(--blue)"></span>
         <select id="wdYearSelect" onchange="renderWdChart()"
           style="margin-left:8px;height:26px;padding:0 8px;border-radius:var(--r);border:1px solid var(--border2);
@@ -760,9 +776,9 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
             <th style="width:36px">#</th>
             <th>Date</th>
             <th>Account</th>
-            <th class="r">Amount Withdrawn</th>
+            <th class="r" id="wdAmtColLbl">Amount Withdrawn</th>
             <th>Reason / Comment</th>
-            <th style="width:40px"></th>
+            <th style="width:70px"></th>
           </tr>
         </thead>
         <tbody id="wdLedgerBody">
@@ -785,7 +801,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
 
     <!-- Full History Section -->
     <div class="wd-full-history">
-      <h3><i class="ti ti-history" style="color:var(--amber)"></i> Full Withdrawal History</h3>
+      <h3><i class="ti ti-history" style="color:var(--amber)"></i> <span id="wdFullHistLbl">Full Payout History</span></h3>
       <div class="wd-filter-row">
         <div class="wd-filter-toggle">
           <button class="wd-filter-opt active" id="wdFiltFY" onclick="wdSetFilter('fy')">Financial Year</button>
@@ -818,7 +834,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
               <th style="width:36px">#</th>
               <th>Date</th>
               <th>Account</th>
-              <th class="r">Amount Withdrawn</th>
+              <th class="r" id="wdFullAmtColLbl">Amount Withdrawn</th>
               <th>Reason / Comment</th>
             </tr>
           </thead>
@@ -992,10 +1008,10 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
   </div>
 </div>
 
-<!-- Add Withdrawal Modal -->
+<!-- Add/Edit Payout Modal -->
 <div class="modal-bg" id="wdModalBg">
   <div class="modal">
-    <h3><i class="ti ti-cash-banknote" style="color:var(--red)"></i> Add Withdrawal</h3>
+    <h3 id="wdModalTitle"><i class="ti ti-cash-banknote" style="color:var(--red)"></i> Add Payout</h3>
     <div class="m-grid">
       <div class="mf"><label>Date *</label>
         <input type="date" id="wd_date"></div>
@@ -1003,7 +1019,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
         <select id="wd_account">
           <option value="">— Select account —</option>
         </select></div>
-      <div class="mf full"><label>Amount Withdrawn (₹) *</label>
+      <div class="mf full"><label id="wd_amtLbl">Amount Withdrawn (₹) *</label>
         <input type="number" id="wd_amount" placeholder="e.g. 250000" min="0" step="1000"></div>
       <div class="mf full"><label>Reason / Comment <span style="color:var(--text3);font-weight:400">(max 100 chars)</span></label>
         <input type="text" id="wd_comment" placeholder="e.g. Monthly expense transfer" maxlength="100"></div>
@@ -1011,7 +1027,31 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
     <div id="wd_amtpreview" style="font-size:12px;color:var(--blue);font-weight:600;margin-top:8px;min-height:18px"></div>
     <div class="mfooter">
       <button class="btn" onclick="closeWdModal()">Cancel</button>
-      <button class="btn navy" onclick="saveWithdrawal()"><i class="ti ti-check"></i> Save</button>
+      <button class="btn navy" onclick="saveWithdrawal()"><i class="ti ti-check"></i> <span id="wdSaveBtnLbl">Save</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Payin Modal -->
+<div class="modal-bg" id="piModalBg">
+  <div class="modal">
+    <h3 id="piModalTitle"><i class="ti ti-cash-banknote" style="color:var(--green)"></i> Add Payin</h3>
+    <div class="m-grid">
+      <div class="mf"><label>Date *</label>
+        <input type="date" id="pi_date"></div>
+      <div class="mf"><label>Account *</label>
+        <select id="pi_account">
+          <option value="">— Select account —</option>
+        </select></div>
+      <div class="mf full"><label>Amount Paid In (₹) *</label>
+        <input type="number" id="pi_amount" placeholder="e.g. 250000" min="0" step="1000"></div>
+      <div class="mf full"><label>Reason / Comment <span style="color:var(--text3);font-weight:400">(max 100 chars)</span></label>
+        <input type="text" id="pi_comment" placeholder="e.g. Capital added" maxlength="100"></div>
+    </div>
+    <div id="pi_amtpreview" style="font-size:12px;color:var(--blue);font-weight:600;margin-top:8px;min-height:18px"></div>
+    <div class="mfooter">
+      <button class="btn" onclick="closePiModal()">Cancel</button>
+      <button class="btn navy" onclick="savePayin()"><i class="ti ti-check"></i> <span id="piSaveBtnLbl">Save</span></button>
     </div>
   </div>
 </div>
@@ -2577,15 +2617,19 @@ function drawPie(canvasId, legendId, data, total, displayTotal){
   chartInstances[canvasId]={destroy:()=>ctx.clearRect(0,0,W,H)};
 }
 
-// ══ FUND WITHDRAWAL ══
-var wdAllData    = [];   // all withdrawals sorted newest first
+// ══ PAYIN / PAYOUT ══
+var wdAllData     = [];   // ALL entries (payin+payout) sorted newest first, each has .type
 var wdCurrentPage = 0;
-var WD_PER_PAGE  = 6;
-var wdFilterMode = 'fy'; // 'fy' or 'range'
-var wdInitDone   = false;
+var WD_PER_PAGE   = 6;
+var wdFilterMode  = 'fy'; // 'fy' or 'range'
+var wdInitDone    = false;
+var wdActiveType  = 'payout'; // 'payout' or 'payin' — controls which view is shown
+var wdEditKey     = null;     // key of entry being edited (Payout modal), null = adding new
+var piEditKey     = null;     // key of entry being edited (Payin modal), null = adding new
 
 function initWithdrawTab(){
   populateWdAccountDropdown();
+  populatePiAccountDropdown();
   loadWithdrawals();
 }
 
@@ -2601,39 +2645,96 @@ function populateWdAccountDropdown(){
   });
 }
 
+function populatePiAccountDropdown(){
+  var sel = document.getElementById('pi_account');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">— Select account —</option>';
+  Object.entries(accounts).forEach(([id,a])=>{
+    var opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = (a.broker||'') + ' — ' + (a.nickname||'');
+    sel.appendChild(opt);
+  });
+}
+
+// ── Type toggle (Payout / Payin) ──
+function wdSetType(type){
+  wdActiveType = type;
+  var isPayout = type==='payout';
+
+  // Radio pill styling
+  var optOut = document.getElementById('wdTypeOptPayout');
+  var optIn  = document.getElementById('wdTypeOptPayin');
+  optOut.style.background = isPayout ? 'var(--red)' : 'var(--bg2)';
+  optOut.style.color      = isPayout ? '#fff' : 'var(--text2)';
+  optIn.style.background  = !isPayout ? 'var(--green)' : 'var(--bg2)';
+  optIn.style.color       = !isPayout ? '#fff' : 'var(--text2)';
+
+  document.getElementById('wdHdrIcon').style.color   = isPayout ? 'var(--red)' : 'var(--green)';
+  document.getElementById('wdHdrTitle').textContent  = isPayout ? 'Payout Ledger' : 'Payin Ledger';
+  document.getElementById('wdAddBtnLbl').textContent = isPayout ? 'Add Payout' : 'Add Payin';
+  document.getElementById('wdAddBtn').onclick        = isPayout ? openWdModal : openPiModal;
+  document.getElementById('wdChartLbl').textContent  = isPayout ? 'Monthly Payouts' : 'Monthly Payins';
+  document.getElementById('wdAmtColLbl').textContent     = isPayout ? 'Amount Withdrawn' : 'Amount Paid In';
+  document.getElementById('wdFullAmtColLbl').textContent = isPayout ? 'Amount Withdrawn' : 'Amount Paid In';
+  document.getElementById('wdFullHistLbl').textContent   = isPayout ? 'Full Payout History' : 'Full Payin History';
+
+  wdCurrentPage = 0;
+  renderWdLedger();
+  renderWdChart();
+  renderWdFullHistory();
+}
+
+function wdTypeData(){
+  return wdAllData.filter(r => (r.type||'payout') === wdActiveType);
+}
+
 async function loadWithdrawals(){
   try{
     var snap = await db.ref('margin/withdrawals').orderByChild('date').once('value');
     var raw  = snap.val()||{};
-    wdAllData = Object.entries(raw).map(([key,v])=>({key,...v}))
+    var entries = Object.entries(raw);
+
+    // ── One-time migration: tag any record missing 'type' as 'payout' ──
+    var migrateUpdates = {};
+    entries.forEach(([key,v])=>{
+      if(!v.type){ migrateUpdates['margin/withdrawals/'+key+'/type'] = 'payout'; v.type='payout'; }
+    });
+    if(Object.keys(migrateUpdates).length){
+      try{ await db.ref().update(migrateUpdates); }catch(e){ /* non-fatal */ }
+    }
+
+    wdAllData = entries.map(([key,v])=>({key,...v}))
       .sort((a,b)=> b.date.localeCompare(a.date) || b.savedAt-a.savedAt);
     wdCurrentPage = 0;
     buildWdYearSelectors();
     renderWdLedger();
     renderWdChart();
     renderWdFullHistory();
-  }catch(e){ toast('Withdrawal load error: '+e.message, true); }
+  }catch(e){ toast('Load error: '+e.message, true); }
 }
 
 function buildWdYearSelectors(){
   var now = new Date();
   var thisYear = now.getFullYear();
+  var typeData = wdTypeData();
   // Collect all years from data + current year
   var years = new Set([String(thisYear)]);
-  wdAllData.forEach(r=>{ if(r.date) years.add(r.date.slice(0,4)); });
+  typeData.forEach(r=>{ if(r.date) years.add(r.date.slice(0,4)); });
   var sortedYears = [...years].sort((a,b)=>b-a);
 
   // Bar chart year selector
   var wdYS = document.getElementById('wdYearSelect');
   if(wdYS){
+    var prevYearVal = wdYS.value;
     wdYS.innerHTML = sortedYears.map(y=>`<option value="${y}">${y}</option>`).join('');
-    wdYS.value = String(thisYear);
+    wdYS.value = sortedYears.includes(prevYearVal) ? prevYearVal : String(thisYear);
   }
   document.getElementById('wdChartYear').textContent = '';
 
   // FY selector — build financial years (Apr–Mar)
   var fySet = new Set();
-  wdAllData.forEach(r=>{
+  typeData.forEach(r=>{
     if(!r.date) return;
     var yr = parseInt(r.date.slice(0,4));
     var mo = parseInt(r.date.slice(5,7));
@@ -2657,7 +2758,7 @@ function renderWdChart(){
   document.getElementById('wdChartYear').textContent = year;
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var totals = new Array(12).fill(0);
-  wdAllData.forEach(r=>{
+  wdTypeData().forEach(r=>{
     if(!r.date || !r.date.startsWith(year)) return;
     var mo = parseInt(r.date.slice(5,7))-1;
     totals[mo] += parseFloat(r.amount)||0;
@@ -2665,12 +2766,14 @@ function renderWdChart(){
   var maxVal = Math.max(...totals, 1);
   var wrap = document.getElementById('wdBarWrap');
   if(!wrap) return;
+  var baseColor = wdActiveType==='payout' ? '#c0392b' : '#0d7a3e';
+  var curColor  = wdActiveType==='payout' ? '#7c3aed' : '#7c3aed';
   wrap.innerHTML = MONTHS.map((m,i)=>{
     var v = totals[i];
     var h = Math.round((v/maxVal)*100);
     var lbl = v>0 ? (v/100000).toFixed(1)+'L' : '';
     var isCurrentMonth = (i === new Date().getMonth() && year === String(new Date().getFullYear()));
-    var barColor = isCurrentMonth ? '#7c3aed' : '#1565c0';
+    var barColor = isCurrentMonth ? curColor : baseColor;
     return `<div class="wd-bar-col">
       <div style="position:relative;width:100%;display:flex;justify-content:center">
         ${lbl?`<span class="wd-bar-val">${lbl}</span>`:''}
@@ -2685,11 +2788,14 @@ function renderWdChart(){
 // ── Ledger (paginated) ──
 function renderWdLedger(){
   var tb      = document.getElementById('wdLedgerBody');
-  var total   = wdAllData.length;
+  var data    = wdTypeData();
+  var total   = data.length;
   var pages   = Math.ceil(total/WD_PER_PAGE)||1;
   if(wdCurrentPage >= pages) wdCurrentPage = pages-1;
   var start   = wdCurrentPage * WD_PER_PAGE;
-  var slice   = wdAllData.slice(start, start+WD_PER_PAGE);
+  var slice   = data.slice(start, start+WD_PER_PAGE);
+  var isPayout = wdActiveType==='payout';
+  var amtColor = isPayout ? 'var(--red)' : 'var(--green)';
 
   // Page info
   document.getElementById('wdPageInfo').textContent =
@@ -2699,8 +2805,8 @@ function renderWdLedger(){
 
   if(!slice.length){
     tb.innerHTML=`<tr><td colspan="6"><div class="empty">
-      <i class="ti ti-cash-banknote"></i><h3>No withdrawals yet</h3>
-      <p>Click <strong>Add Withdrawal</strong> to record one.</p></div></td></tr>`;
+      <i class="ti ti-cash-banknote"></i><h3>No ${isPayout?'payouts':'payins'} yet</h3>
+      <p>Click <strong>Add ${isPayout?'Payout':'Payin'}</strong> to record one.</p></div></td></tr>`;
     return;
   }
   tb.innerHTML = slice.map((r,i)=>{
@@ -2709,16 +2815,20 @@ function renderWdLedger(){
     var accLbl = a.broker ? esc(a.broker+' — '+(a.nickname||'')) : `<span style="color:var(--text3)">${esc(r.accountId||'—')}</span>`;
     var amtL   = (parseFloat(r.amount)||0)/100000;
     var dateDisp = r.date ? new Date(r.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+    var editFn = isPayout ? `openWdModal('${r.key}')` : `openPiModal('${r.key}')`;
     return `<tr>
       <td style="color:var(--text3);font-size:11px">${sn}</td>
       <td><strong>${dateDisp}</strong></td>
       <td>${accLbl}</td>
-      <td class="r" style="font-weight:700;color:var(--red)">
+      <td class="r" style="font-weight:700;color:${amtColor}">
         ${inr2(parseFloat(r.amount)||0)}
         <div style="font-size:10px;font-weight:600;color:var(--text2)">${amtL.toFixed(2)} L</div>
       </td>
       <td style="color:var(--text2);font-size:12px">${esc(r.comment||'—')}</td>
-      <td class="c">
+      <td class="c" style="white-space:nowrap">
+        <button class="btn sm" onclick="${editFn}" title="Edit" style="margin-right:4px">
+          <i class="ti ti-edit"></i>
+        </button>
         <button class="btn sm danger" onclick="deleteWithdrawal('${r.key}')" title="Delete">
           <i class="ti ti-trash"></i>
         </button>
@@ -2728,7 +2838,7 @@ function renderWdLedger(){
 }
 
 function wdPage(dir){
-  var pages = Math.ceil(wdAllData.length/WD_PER_PAGE)||1;
+  var pages = Math.ceil(wdTypeData().length/WD_PER_PAGE)||1;
   wdCurrentPage = Math.max(0, Math.min(pages-1, wdCurrentPage+dir));
   renderWdLedger();
 }
@@ -2744,22 +2854,27 @@ function wdSetFilter(mode){
 }
 
 function renderWdFullHistory(){
+  var data = wdTypeData();
+  var isPayout = wdActiveType==='payout';
+  var amtColor = isPayout ? 'var(--red)' : 'var(--green)';
+  var noun = isPayout ? 'payouts' : 'payins';
+  var totalLbl = isPayout ? 'Total Withdrawn' : 'Total Paid In';
   var filtered = [];
   if(wdFilterMode==='fy'){
     var fyStart = parseInt(document.getElementById('wdFYSelect')?.value)||new Date().getFullYear();
     var fromDate = fyStart+'-04-01';
     var toDate   = (fyStart+1)+'-03-31';
-    filtered = wdAllData.filter(r=>r.date && r.date>=fromDate && r.date<=toDate);
+    filtered = data.filter(r=>r.date && r.date>=fromDate && r.date<=toDate);
   } else {
     var from = document.getElementById('wdRangeFrom')?.value||'';
     var to   = document.getElementById('wdRangeTo')?.value||'';
-    if(!from && !to){ filtered = wdAllData; }
-    else { filtered = wdAllData.filter(r=>r.date && (!from||r.date>=from) && (!to||r.date<=to)); }
+    if(!from && !to){ filtered = data; }
+    else { filtered = data.filter(r=>r.date && (!from||r.date>=from) && (!to||r.date<=to)); }
   }
 
   var tb = document.getElementById('wdFullBody');
   if(!filtered.length){
-    tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text2)">No withdrawals for this period.</td></tr>`;
+    tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text2)">No ${noun} for this period.</td></tr>`;
     document.getElementById('wdFullTotal').style.display='none';
     return;
   }
@@ -2772,7 +2887,7 @@ function renderWdFullHistory(){
       <td style="color:var(--text3);font-size:11px">${i+1}</td>
       <td><strong>${dateDisp}</strong></td>
       <td>${accLbl}</td>
-      <td class="r" style="font-weight:700;color:var(--red)">
+      <td class="r" style="font-weight:700;color:${amtColor}">
         ${inr2(parseFloat(r.amount)||0)}
         <div style="font-size:10px;font-weight:600;color:var(--text2)">${amtL.toFixed(2)} L</div>
       </td>
@@ -2782,19 +2897,29 @@ function renderWdFullHistory(){
   var totalAmt = filtered.reduce((s,r)=>s+(parseFloat(r.amount)||0),0);
   var totalEl = document.getElementById('wdFullTotal');
   totalEl.style.display = 'block';
-  totalEl.innerHTML = `Total Withdrawn for selected period: <strong>${inr2(totalAmt)}</strong>
+  totalEl.innerHTML = `${totalLbl} for selected period: <strong>${inr2(totalAmt)}</strong>
     &nbsp;|&nbsp; <strong>${(totalAmt/100000).toFixed(2)} L</strong>
     &nbsp;|&nbsp; ${filtered.length} transaction${filtered.length!==1?'s':''}`;
 }
 
-// ── Modal ──
-function openWdModal(){
+// ── Payout Modal (Add / Edit) ──
+function openWdModal(key){
   populateWdAccountDropdown();
-  document.getElementById('wd_date').value    = new Date().toISOString().slice(0,10);
-  document.getElementById('wd_account').value = '';
-  document.getElementById('wd_amount').value  = '';
-  document.getElementById('wd_comment').value = '';
-  document.getElementById('wd_amtpreview').textContent = '';
+  wdEditKey = key || null;
+  var editing = !!wdEditKey;
+  var rec = editing ? wdAllData.find(r=>r.key===wdEditKey) : null;
+
+  document.getElementById('wdModalTitle').innerHTML =
+    `<i class="ti ti-cash-banknote" style="color:var(--red)"></i> ${editing?'Edit Payout':'Add Payout'}`;
+  document.getElementById('wd_amtLbl').textContent = 'Amount Withdrawn (₹) *';
+  document.getElementById('wdSaveBtnLbl').textContent = editing ? 'Update' : 'Save';
+
+  document.getElementById('wd_date').value    = editing ? (rec.date||'') : new Date().toISOString().slice(0,10);
+  document.getElementById('wd_account').value = editing ? (rec.accountId||'') : '';
+  document.getElementById('wd_amount').value  = editing ? (rec.amount||'') : '';
+  document.getElementById('wd_comment').value = editing ? (rec.comment||'') : '';
+  var v0 = editing ? (parseFloat(rec.amount)||0) : 0;
+  document.getElementById('wd_amtpreview').textContent = v0>0 ? '→ '+inr2(v0)+' = '+(v0/100000).toFixed(2)+' L' : '';
   // live preview
   document.getElementById('wd_amount').oninput = function(){
     var v = parseFloat(this.value)||0;
@@ -2805,6 +2930,7 @@ function openWdModal(){
 
 function closeWdModal(){
   document.getElementById('wdModalBg').classList.remove('open');
+  wdEditKey = null;
 }
 
 async function saveWithdrawal(){
@@ -2815,17 +2941,74 @@ async function saveWithdrawal(){
   if(!date)   { toast('Please select a date', true); return; }
   if(!accId)  { toast('Please select an account', true); return; }
   if(amount<=0){ toast('Please enter a valid amount', true); return; }
-  var payload = { date, accountId:accId, amount, comment, savedAt:Date.now() };
+  var payload = { date, accountId:accId, amount, comment, type:'payout', savedAt:Date.now() };
   try{
-    await db.ref('margin/withdrawals').push(payload);
-    toast('Withdrawal saved ✓');
+    if(wdEditKey){
+      await db.ref('margin/withdrawals/'+wdEditKey).update(payload);
+      toast('Payout updated ✓');
+    } else {
+      await db.ref('margin/withdrawals').push(payload);
+      toast('Payout saved ✓');
+    }
     closeWdModal();
     loadWithdrawals();
   }catch(e){ toast('Save error: '+e.message, true); }
 }
 
+// ── Payin Modal (Add / Edit) ──
+function openPiModal(key){
+  populatePiAccountDropdown();
+  piEditKey = key || null;
+  var editing = !!piEditKey;
+  var rec = editing ? wdAllData.find(r=>r.key===piEditKey) : null;
+
+  document.getElementById('piModalTitle').innerHTML =
+    `<i class="ti ti-cash-banknote" style="color:var(--green)"></i> ${editing?'Edit Payin':'Add Payin'}`;
+  document.getElementById('piSaveBtnLbl').textContent = editing ? 'Update' : 'Save';
+
+  document.getElementById('pi_date').value    = editing ? (rec.date||'') : new Date().toISOString().slice(0,10);
+  document.getElementById('pi_account').value = editing ? (rec.accountId||'') : '';
+  document.getElementById('pi_amount').value  = editing ? (rec.amount||'') : '';
+  document.getElementById('pi_comment').value = editing ? (rec.comment||'') : '';
+  var v0 = editing ? (parseFloat(rec.amount)||0) : 0;
+  document.getElementById('pi_amtpreview').textContent = v0>0 ? '→ '+inr2(v0)+' = '+(v0/100000).toFixed(2)+' L' : '';
+  document.getElementById('pi_amount').oninput = function(){
+    var v = parseFloat(this.value)||0;
+    document.getElementById('pi_amtpreview').textContent = v>0 ? '→ '+inr2(v)+' = '+(v/100000).toFixed(2)+' L' : '';
+  };
+  document.getElementById('piModalBg').classList.add('open');
+}
+
+function closePiModal(){
+  document.getElementById('piModalBg').classList.remove('open');
+  piEditKey = null;
+}
+
+async function savePayin(){
+  var date    = document.getElementById('pi_date').value;
+  var accId   = document.getElementById('pi_account').value;
+  var amount  = parseFloat(document.getElementById('pi_amount').value)||0;
+  var comment = document.getElementById('pi_comment').value.trim().slice(0,100);
+  if(!date)   { toast('Please select a date', true); return; }
+  if(!accId)  { toast('Please select an account', true); return; }
+  if(amount<=0){ toast('Please enter a valid amount', true); return; }
+  var payload = { date, accountId:accId, amount, comment, type:'payin', savedAt:Date.now() };
+  try{
+    if(piEditKey){
+      await db.ref('margin/withdrawals/'+piEditKey).update(payload);
+      toast('Payin updated ✓');
+    } else {
+      await db.ref('margin/withdrawals').push(payload);
+      toast('Payin saved ✓');
+    }
+    closePiModal();
+    loadWithdrawals();
+  }catch(e){ toast('Save error: '+e.message, true); }
+}
+
 async function deleteWithdrawal(key){
-  if(!confirm('Delete this withdrawal entry? This cannot be undone.')) return;
+  var isPayout = wdActiveType==='payout';
+  if(!confirm(`Delete this ${isPayout?'payout':'payin'} entry? This cannot be undone.`)) return;
   try{
     await db.ref('margin/withdrawals/'+key).remove();
     toast('Deleted ✓');
