@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>SKVK Margin Availability v6.0</title>
+<title>SKVK Margin Availability v6.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -453,7 +453,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
       <div class="brand">
         <i class="ti ti-chart-candle" style="font-size:22px"></i>
         SKVK <span class="accent">Margin Availability</span>
-        <span class="vbadge">v6.0</span>
+        <span class="vbadge">v6.1</span>
       </div>
     </div>
     <div class="topbar-right">
@@ -728,7 +728,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
 
     <!-- Header -->
     <div class="wd-ledger-hdr">
-      <h2><i class="ti ti-cash-banknote" style="color:var(--red);font-size:17px" id="wdHdrIcon"></i>
+      <h2><i class="ti ti-cash-banknote" style="color:var(--navy);font-size:17px" id="wdHdrIcon"></i>
         <span id="wdHdrTitle">Payout Ledger</span></h2>
       <button class="btn navy" onclick="openWdModal()" id="wdAddBtn">
         <i class="ti ti-plus"></i> <span id="wdAddBtnLbl">Add Payout</span>
@@ -739,14 +739,14 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
     <div class="wd-type-toggle" style="display:flex;gap:0;margin-bottom:16px;border:1px solid var(--border2);
          border-radius:var(--r);overflow:hidden;width:fit-content">
       <label class="wd-type-opt" id="wdTypeOptPayout" style="cursor:pointer;padding:8px 20px;font-size:12px;
-             font-weight:700;display:flex;align-items:center;gap:6px;background:var(--red);color:#fff">
+             font-weight:700;display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff">
         <input type="radio" name="wdType" value="payout" checked onchange="wdSetType('payout')"
                style="accent-color:#fff;margin:0"> Payout
       </label>
       <label class="wd-type-opt" id="wdTypeOptPayin" style="cursor:pointer;padding:8px 20px;font-size:12px;
              font-weight:700;display:flex;align-items:center;gap:6px;background:var(--bg2);color:var(--text2)">
         <input type="radio" name="wdType" value="payin" onchange="wdSetType('payin')"
-               style="accent-color:var(--green);margin:0"> Payin
+               style="accent-color:var(--amber);margin:0"> Payin
       </label>
     </div>
 
@@ -755,10 +755,16 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
       <h3><i class="ti ti-chart-bar" style="color:var(--blue)"></i>
         <span id="wdChartLbl">Monthly Payouts</span> —
         <span id="wdChartYear" style="color:var(--blue)"></span>
-        <select id="wdYearSelect" onchange="renderWdChart()"
-          style="margin-left:8px;height:26px;padding:0 8px;border-radius:var(--r);border:1px solid var(--border2);
-                 background:var(--bg2);color:var(--text);font-size:11px;font-family:inherit"></select>
       </h3>
+      <div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap">
+        <div class="wd-filter-toggle">
+          <button class="wd-filter-opt active" id="wdChartFiltCurrent" onclick="wdChartSetFYMode('current')">Current FY</button>
+          <button class="wd-filter-opt" id="wdChartFiltSelect" onclick="wdChartSetFYMode('select')">Select FY</button>
+        </div>
+        <select id="wdYearSelect" onchange="renderWdChart()"
+          style="display:none;height:32px;padding:0 10px;border-radius:var(--r);border:1px solid var(--border2);
+                 background:var(--bg2);color:var(--text);font-size:12px;font-family:inherit"></select>
+      </div>
       <div style="position:relative;padding-bottom:30px">
         <div class="wd-bar-wrap" id="wdBarWrap">
           <div style="text-align:center;width:100%;color:var(--text3);font-size:12px;padding:30px 0">
@@ -808,9 +814,13 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
           <button class="wd-filter-opt" id="wdFiltRange" onclick="wdSetFilter('range')">Date Range</button>
         </div>
         <!-- FY selector -->
-        <div id="wdFYBlock" style="display:flex;align-items:center;gap:8px">
+        <div id="wdFYBlock" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="wd-filter-toggle">
+            <button class="wd-filter-opt active" id="wdFullFiltCurrent" onclick="wdFullSetFYMode('current')">Current FY</button>
+            <button class="wd-filter-opt" id="wdFullFiltSelect" onclick="wdFullSetFYMode('select')">Select FY</button>
+          </div>
           <select id="wdFYSelect" onchange="renderWdFullHistory()"
-            style="height:32px;padding:0 10px;border-radius:var(--r);border:1px solid var(--border2);
+            style="display:none;height:32px;padding:0 10px;border-radius:var(--r);border:1px solid var(--border2);
                    background:var(--bg2);color:var(--text);font-size:12px;font-family:inherit">
           </select>
         </div>
@@ -851,10 +861,20 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
 
   <div id="panel-settings" class="content" style="display:none">
     <div class="set-hdr">
-      <h2>App Settings</h2>
+      <h2>Broker Account Settings</h2>
       <button class="btn navy" onclick="openModal()"><i class="ti ti-plus"></i> Add Account</button>
     </div>
     <div class="acc-list" id="accList"></div>
+
+    <div class="set-hdr" style="margin-top:24px">
+      <h2>Bank Account Settings</h2>
+    </div>
+    <div class="acc-list" id="bankAccList"></div>
+
+    <div class="set-hdr" style="margin-top:24px">
+      <h2><i class="ti ti-archive" style="color:var(--text3)"></i> Archived Accounts</h2>
+    </div>
+    <div class="acc-list" id="archivedAccList"></div>
 
     <!-- Access Control Section -->
     <div class="access-section" id="accessSection" style="display:none">
@@ -1011,7 +1031,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
 <!-- Add/Edit Payout Modal -->
 <div class="modal-bg" id="wdModalBg">
   <div class="modal">
-    <h3 id="wdModalTitle"><i class="ti ti-cash-banknote" style="color:var(--red)"></i> Add Payout</h3>
+    <h3 id="wdModalTitle"><i class="ti ti-cash-banknote" style="color:var(--navy)"></i> Add Payout</h3>
     <div class="m-grid">
       <div class="mf"><label>Date *</label>
         <input type="date" id="wd_date"></div>
@@ -1035,7 +1055,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
 <!-- Add/Edit Payin Modal -->
 <div class="modal-bg" id="piModalBg">
   <div class="modal">
-    <h3 id="piModalTitle"><i class="ti ti-cash-banknote" style="color:var(--green)"></i> Add Payin</h3>
+    <h3 id="piModalTitle"><i class="ti ti-cash-banknote" style="color:var(--amber)"></i> Add Payin</h3>
     <div class="m-grid">
       <div class="mf"><label>Date *</label>
         <input type="date" id="pi_date"></div>
@@ -1329,7 +1349,7 @@ function loadLatest() {
 // ══ RENDER TABLE ══
 function renderTable() {
   var tb   = document.getElementById('entryBody');
-  var list = Object.entries(accounts);
+  var list = Object.entries(accounts).filter(([id,a])=>!a.archived);
   if(!list.length){
     tb.innerHTML=`<tr><td colspan="14"><div class="empty">
       <i class="ti ti-building-bank"></i><h3>No accounts configured</h3>
@@ -1677,6 +1697,7 @@ function recalcRow(id){
 function calcTotals(){
   var cash=0,ce=0,cl=0;
   Object.keys(accounts).forEach(id=>{
+    if(accounts[id] && accounts[id].archived) return;
     var e=latestPerAccount[id]||{};
     cash+=parseFloat(e.cash)||0;
     ce  +=parseFloat(e.collateralEquity)||0;
@@ -1877,37 +1898,76 @@ function drawLineChart(canvasId, rows, color){
 }
 
 // ══ SETTINGS ══
-function renderAccList(){
-  var el=document.getElementById('accList');
-  var list=Object.entries(accounts);
-  // Show access section only for permanent admin
-  var sec = document.getElementById('accessSection');
-  if(sec) sec.style.display = currentUserEmail===PERMANENT_ADMIN ? 'block' : 'none';
-  if(!list.length){
-    el.innerHTML=`<div class="empty"><i class="ti ti-building-bank"></i>
-      <h3>No accounts yet</h3><p>Add broker accounts to start tracking.</p></div>`;
-    return;
-  }
-  el.innerHTML=list.map(([id,a])=>`
-    <div class="acc-item">
-      <div class="acc-item-icon"><i class="ti ti-building-bank"></i></div>
-      <div class="acc-item-info">
-        <div class="acc-item-name">${esc(a.nickname||'Account')}
-          ${a.accType==='bank'?'<span style="font-size:9px;background:#0d7a3e;color:#fff;padding:1px 6px;border-radius:3px;margin-left:4px">BANK</span>':''}</div>
-        <div class="acc-item-meta">
-          <span><i class="ti ti-briefcase" style="font-size:10px"></i> ${esc(a.broker||'—')}</span>
+function accItemMeta(a){
+  return `<span><i class="ti ti-briefcase" style="font-size:10px"></i> ${esc(a.broker||'—')}</span>
           ${a.clientId?`<span><i class="ti ti-fingerprint" style="font-size:10px"></i> ${esc(a.clientId)}</span>`:''}
           ${a.capital ?`<span><i class="ti ti-currency-rupee" style="font-size:10px"></i> Planned: ${inr2(a.capital)}</span>`:''}
           ${a.minCash ?`<span><i class="ti ti-cash" style="font-size:10px"></i> Min Cash: ${inr2(a.minCash)}</span>`:''}
           ${a.combinations&&a.combinations.length?`<span><i class="ti ti-cpu" style="font-size:10px"></i> ${a.combinations.map(c=>(c.sysName||c.index)+'/'+c.trade+' '+c.pct+'%').join(' · ')}</span>`:''}
-          ${a.system  ?`<span><i class="ti ti-cpu" style="font-size:10px"></i> ${esc(a.system.length>35?a.system.slice(0,35)+'…':a.system)}</span>`:''}
-        </div>
+          ${a.system  ?`<span><i class="ti ti-cpu" style="font-size:10px"></i> ${esc(a.system.length>35?a.system.slice(0,35)+'…':a.system)}</span>`:''}`;
+}
+
+function renderAccItem(id, a, archivedView){
+  var bankBadge = a.accType==='bank'?'<span style="font-size:9px;background:#0d7a3e;color:#fff;padding:1px 6px;border-radius:3px;margin-left:4px">BANK</span>':'';
+  var archivedStyle = archivedView ? 'opacity:.55;filter:grayscale(60%)' : '';
+  var actions = archivedView
+    ? `<button class="btn sm" onclick="openModal('${id}')"><i class="ti ti-edit"></i></button>
+       <button class="btn sm danger" onclick="delAccount('${id}')"><i class="ti ti-trash"></i></button>
+       <button class="btn sm navy" onclick="restoreAccount('${id}')"><i class="ti ti-arrow-back-up"></i> Restore</button>`
+    : `<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;margin-right:4px">
+         <input type="checkbox" onchange="archiveAccount('${id}',this.checked)" style="cursor:pointer"> Archived
+       </label>
+       <button class="btn sm" onclick="openModal('${id}')"><i class="ti ti-edit"></i></button>
+       <button class="btn sm danger" onclick="delAccount('${id}')"><i class="ti ti-trash"></i></button>`;
+  return `
+    <div class="acc-item" style="${archivedStyle}">
+      <div class="acc-item-icon"><i class="ti ti-building-bank"></i></div>
+      <div class="acc-item-info">
+        <div class="acc-item-name">${esc(a.nickname||'Account')}${bankBadge}</div>
+        <div class="acc-item-meta">${accItemMeta(a)}</div>
       </div>
-      <div class="acc-item-actions">
-        <button class="btn sm" onclick="openModal('${id}')"><i class="ti ti-edit"></i></button>
-        <button class="btn sm danger" onclick="delAccount('${id}')"><i class="ti ti-trash"></i></button>
-      </div>
-    </div>`).join('');
+      <div class="acc-item-actions">${actions}</div>
+    </div>`;
+}
+
+function renderAccList(){
+  var elBroker   = document.getElementById('accList');
+  var elBank     = document.getElementById('bankAccList');
+  var elArchived = document.getElementById('archivedAccList');
+  // Show access section only for permanent admin
+  var sec = document.getElementById('accessSection');
+  if(sec) sec.style.display = currentUserEmail===PERMANENT_ADMIN ? 'block' : 'none';
+
+  var all      = Object.entries(accounts);
+  var brokers  = all.filter(([id,a])=>a.accType!=='bank' && !a.archived);
+  var banks    = all.filter(([id,a])=>a.accType==='bank' && !a.archived);
+  var archived = all.filter(([id,a])=>a.archived);
+
+  elBroker.innerHTML = brokers.length
+    ? brokers.map(([id,a])=>renderAccItem(id,a,false)).join('')
+    : `<div class="empty"><i class="ti ti-building-bank"></i><h3>No broker accounts yet</h3><p>Add broker accounts to start tracking.</p></div>`;
+
+  elBank.innerHTML = banks.length
+    ? banks.map(([id,a])=>renderAccItem(id,a,false)).join('')
+    : `<div class="empty"><i class="ti ti-building-bank"></i><h3>No bank accounts yet</h3><p>Add a bank account to start tracking.</p></div>`;
+
+  elArchived.innerHTML = archived.length
+    ? archived.map(([id,a])=>renderAccItem(id,a,true)).join('')
+    : `<div class="empty"><i class="ti ti-archive"></i><h3>No archived accounts</h3><p>Archived accounts will appear here.</p></div>`;
+}
+
+async function archiveAccount(id, checked){
+  try{
+    await db.ref('margin/accounts/'+id).update({archived:checked});
+    toast(checked?'Account archived':'Account restored');
+  }catch(e){ toast('Error: '+e.message,true); }
+}
+
+async function restoreAccount(id){
+  try{
+    await db.ref('margin/accounts/'+id).update({archived:false});
+    toast('Account restored ✓');
+  }catch(e){ toast('Error: '+e.message,true); }
 }
 
 async function onExpandSave(id){
@@ -2363,7 +2423,7 @@ async function deleteBasket(id){
 function renderAccBasketTable(){
   var tb = document.getElementById('accBasketBody');
   if(!tb) return;
-  var brokerAccs = Object.entries(accounts).filter(([id,a])=>a.accType!=='bank');
+  var brokerAccs = Object.entries(accounts).filter(([id,a])=>a.accType!=='bank' && !a.archived);
   if(!brokerAccs.length){
     tb.innerHTML = `<tr><td colspan="4"><div class="empty">
       <i class="ti ti-building-bank"></i><h3>No broker accounts</h3>
@@ -2470,7 +2530,7 @@ async function saveAccBasketAllocation(){
 }
 
 function renderSlicing(){
-  var list=Object.entries(accounts);
+  var list=Object.entries(accounts).filter(([id,a])=>!a.archived);
   if(!list.length){
     ['accounts','index','trade'].forEach(k=>{
       var el=document.getElementById('pie-'+k);
@@ -2502,7 +2562,7 @@ function renderSlicing(){
 
 // ══ Shared: Deployed Capital per broker account ══
 function getDeployedByAccount(){
-  var brokerAccs = Object.entries(accounts).filter(([id,a])=>a.accType!=='bank');
+  var brokerAccs = Object.entries(accounts).filter(([id,a])=>a.accType!=='bank' && !a.archived);
   var deployedByAcc = {};
   var totalDeployed = 0;
   brokerAccs.forEach(([id,a])=>{
@@ -2622,7 +2682,18 @@ var wdAllData     = [];   // ALL entries (payin+payout) sorted newest first, eac
 var wdCurrentPage = 0;
 var WD_PER_PAGE   = 6;
 var wdFilterMode  = 'fy'; // 'fy' or 'range'
+var wdChartFYMode = 'current'; // 'current' or 'select'
+var wdFullFYMode  = 'current'; // 'current' or 'select'
 var wdInitDone    = false;
+
+// FY helpers — Apr(4) to Mar(3), label format FY25-26
+function fyLabel(fyStart){
+  return 'FY'+String(fyStart).slice(2)+'-'+String(fyStart+1).slice(2);
+}
+function getCurrentFYStart(){
+  var now = new Date();
+  return now.getMonth()>=3 ? now.getFullYear() : now.getFullYear()-1;
+}
 var wdActiveType  = 'payout'; // 'payout' or 'payin' — controls which view is shown
 var wdEditKey     = null;     // key of entry being edited (Payout modal), null = adding new
 var piEditKey     = null;     // key of entry being edited (Payin modal), null = adding new
@@ -2665,12 +2736,12 @@ function wdSetType(type){
   // Radio pill styling
   var optOut = document.getElementById('wdTypeOptPayout');
   var optIn  = document.getElementById('wdTypeOptPayin');
-  optOut.style.background = isPayout ? 'var(--red)' : 'var(--bg2)';
+  optOut.style.background = isPayout ? 'var(--navy)' : 'var(--bg2)';
   optOut.style.color      = isPayout ? '#fff' : 'var(--text2)';
-  optIn.style.background  = !isPayout ? 'var(--green)' : 'var(--bg2)';
+  optIn.style.background  = !isPayout ? 'var(--amber)' : 'var(--bg2)';
   optIn.style.color       = !isPayout ? '#fff' : 'var(--text2)';
 
-  document.getElementById('wdHdrIcon').style.color   = isPayout ? 'var(--red)' : 'var(--green)';
+  document.getElementById('wdHdrIcon').style.color   = isPayout ? 'var(--navy)' : 'var(--amber)';
   document.getElementById('wdHdrTitle').textContent  = isPayout ? 'Payout Ledger' : 'Payin Ledger';
   document.getElementById('wdAddBtnLbl').textContent = isPayout ? 'Add Payout' : 'Add Payin';
   document.getElementById('wdAddBtn').onclick        = function(){ isPayout ? openWdModal() : openPiModal(); };
@@ -2715,25 +2786,11 @@ async function loadWithdrawals(){
 }
 
 function buildWdYearSelectors(){
-  var now = new Date();
-  var thisYear = now.getFullYear();
   var typeData = wdTypeData();
-  // Collect all years from data + current year
-  var years = new Set([String(thisYear)]);
-  typeData.forEach(r=>{ if(r.date) years.add(r.date.slice(0,4)); });
-  var sortedYears = [...years].sort((a,b)=>b-a);
+  var curFYStart = getCurrentFYStart();
 
-  // Bar chart year selector
-  var wdYS = document.getElementById('wdYearSelect');
-  if(wdYS){
-    var prevYearVal = wdYS.value;
-    wdYS.innerHTML = sortedYears.map(y=>`<option value="${y}">${y}</option>`).join('');
-    wdYS.value = sortedYears.includes(prevYearVal) ? prevYearVal : String(thisYear);
-  }
-  document.getElementById('wdChartYear').textContent = '';
-
-  // FY selector — build financial years (Apr–Mar)
-  var fySet = new Set();
+  // Collect all financial years present in data + current FY
+  var fySet = new Set([curFYStart]);
   typeData.forEach(r=>{
     if(!r.date) return;
     var yr = parseInt(r.date.slice(0,4));
@@ -2741,38 +2798,79 @@ function buildWdYearSelectors(){
     var fyStart = mo>=4 ? yr : yr-1;
     fySet.add(fyStart);
   });
-  // Always include current FY
-  var curFYStart = now.getMonth()>=3 ? now.getFullYear() : now.getFullYear()-1;
-  fySet.add(curFYStart);
   var fyArr = [...fySet].sort((a,b)=>b-a);
+  var fyOptions = fyArr.map(y=>`<option value="${y}">${fyLabel(y)}</option>`).join('');
+
+  // Bar chart FY selector
+  var wdYS = document.getElementById('wdYearSelect');
+  if(wdYS){
+    var prevVal = wdYS.value;
+    wdYS.innerHTML = fyOptions;
+    wdYS.value = fyArr.map(String).includes(prevVal) ? prevVal : String(curFYStart);
+  }
+  document.getElementById('wdChartYear').textContent = fyLabel(curFYStart);
+
+  // Full History FY selector
   var fySelect = document.getElementById('wdFYSelect');
   if(fySelect){
-    fySelect.innerHTML = fyArr.map(y=>`<option value="${y}">FY ${y}-${String(y+1).slice(2)}</option>`).join('');
-    fySelect.value = String(curFYStart);
+    var prevFYVal = fySelect.value;
+    fySelect.innerHTML = fyOptions;
+    fySelect.value = fyArr.map(String).includes(prevFYVal) ? prevFYVal : String(curFYStart);
   }
 }
 
-// ── Bar chart ──
+// ── Chart FY mode toggle (Current FY / Select FY) ──
+function wdChartSetFYMode(mode){
+  wdChartFYMode = mode;
+  document.getElementById('wdChartFiltCurrent').classList.toggle('active', mode==='current');
+  document.getElementById('wdChartFiltSelect').classList.toggle('active', mode==='select');
+  var sel = document.getElementById('wdYearSelect');
+  sel.style.display = mode==='select' ? 'inline-block' : 'none';
+  if(mode==='current') sel.value = String(getCurrentFYStart());
+  renderWdChart();
+}
+
+// ── Full History FY mode toggle (Current FY / Select FY) ──
+function wdFullSetFYMode(mode){
+  wdFullFYMode = mode;
+  document.getElementById('wdFullFiltCurrent').classList.toggle('active', mode==='current');
+  document.getElementById('wdFullFiltSelect').classList.toggle('active', mode==='select');
+  var sel = document.getElementById('wdFYSelect');
+  sel.style.display = mode==='select' ? 'inline-block' : 'none';
+  if(mode==='current') sel.value = String(getCurrentFYStart());
+  renderWdFullHistory();
+}
+
+// ── Bar chart (Financial Year Apr–Mar) ──
 function renderWdChart(){
-  var year = document.getElementById('wdYearSelect')?.value || String(new Date().getFullYear());
-  document.getElementById('wdChartYear').textContent = year;
-  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var fyStart = parseInt(document.getElementById('wdYearSelect')?.value) || getCurrentFYStart();
+  document.getElementById('wdChartYear').textContent = fyLabel(fyStart);
+  // FY months in order: Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec,Jan,Feb,Mar
+  var MONTHS = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
   var totals = new Array(12).fill(0);
   wdTypeData().forEach(r=>{
-    if(!r.date || !r.date.startsWith(year)) return;
-    var mo = parseInt(r.date.slice(5,7))-1;
-    totals[mo] += parseFloat(r.amount)||0;
+    if(!r.date) return;
+    var yr = parseInt(r.date.slice(0,4));
+    var mo = parseInt(r.date.slice(5,7)); // 1-12
+    // Map calendar month to FY-relative index: Apr(4)->0 ... Mar(3)->11
+    var idx = mo>=4 ? mo-4 : mo+8;
+    var recFYStart = mo>=4 ? yr : yr-1;
+    if(recFYStart !== fyStart) return;
+    totals[idx] += parseFloat(r.amount)||0;
   });
   var maxVal = Math.max(...totals, 1);
   var wrap = document.getElementById('wdBarWrap');
   if(!wrap) return;
-  var baseColor = wdActiveType==='payout' ? '#c0392b' : '#0d7a3e';
-  var curColor  = wdActiveType==='payout' ? '#7c3aed' : '#7c3aed';
+  var baseColor = wdActiveType==='payout' ? '#1e3a5f' : '#d97706';
+  var curColor  = '#7c3aed';
+  var curFYStart = getCurrentFYStart();
+  var now = new Date();
+  var curFYIdx = now.getMonth()>=3 ? now.getMonth()-3 : now.getMonth()+9;
   wrap.innerHTML = MONTHS.map((m,i)=>{
     var v = totals[i];
     var h = Math.round((v/maxVal)*100);
     var lbl = v>0 ? (v/100000).toFixed(1)+'L' : '';
-    var isCurrentMonth = (i === new Date().getMonth() && year === String(new Date().getFullYear()));
+    var isCurrentMonth = (fyStart===curFYStart && i===curFYIdx);
     var barColor = isCurrentMonth ? curColor : baseColor;
     return `<div class="wd-bar-col">
       <div style="position:relative;width:100%;display:flex;justify-content:center">
@@ -2795,7 +2893,7 @@ function renderWdLedger(){
   var start   = wdCurrentPage * WD_PER_PAGE;
   var slice   = data.slice(start, start+WD_PER_PAGE);
   var isPayout = wdActiveType==='payout';
-  var amtColor = isPayout ? 'var(--red)' : 'var(--green)';
+  var amtColor = isPayout ? 'var(--navy)' : 'var(--amber)';
 
   // Page info
   document.getElementById('wdPageInfo').textContent =
@@ -2856,7 +2954,7 @@ function wdSetFilter(mode){
 function renderWdFullHistory(){
   var data = wdTypeData();
   var isPayout = wdActiveType==='payout';
-  var amtColor = isPayout ? 'var(--red)' : 'var(--green)';
+  var amtColor = isPayout ? 'var(--navy)' : 'var(--amber)';
   var noun = isPayout ? 'payouts' : 'payins';
   var totalLbl = isPayout ? 'Total Withdrawn' : 'Total Paid In';
   var filtered = [];
@@ -2911,7 +3009,7 @@ function openWdModal(key){
   if(editing && !rec){ editing = false; wdEditKey = null; }
 
   document.getElementById('wdModalTitle').innerHTML =
-    `<i class="ti ti-cash-banknote" style="color:var(--red)"></i> ${editing?'Edit Payout':'Add Payout'}`;
+    `<i class="ti ti-cash-banknote" style="color:var(--navy)"></i> ${editing?'Edit Payout':'Add Payout'}`;
   document.getElementById('wd_amtLbl').textContent = 'Amount Withdrawn (₹) *';
   document.getElementById('wdSaveBtnLbl').textContent = editing ? 'Update' : 'Save';
 
@@ -2965,7 +3063,7 @@ function openPiModal(key){
   if(editing && !rec){ editing = false; piEditKey = null; }
 
   document.getElementById('piModalTitle').innerHTML =
-    `<i class="ti ti-cash-banknote" style="color:var(--green)"></i> ${editing?'Edit Payin':'Add Payin'}`;
+    `<i class="ti ti-cash-banknote" style="color:var(--amber)"></i> ${editing?'Edit Payin':'Add Payin'}`;
   document.getElementById('piSaveBtnLbl').textContent = editing ? 'Update' : 'Save';
 
   document.getElementById('pi_date').value    = editing ? (rec.date||'') : new Date().toISOString().slice(0,10);
