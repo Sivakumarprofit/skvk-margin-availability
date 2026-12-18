@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>SKVK Margin Availability v6.1</title>
+<title>SKVK Margin Availability v6.2</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -411,6 +411,47 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
 @media(max-width:1100px){.sum-strip{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.sum-strip{grid-template-columns:repeat(2,1fr)}#slicingGrid{grid-template-columns:1fr!important}}
 @media(max-width:480px){.sum-strip{grid-template-columns:1fr}.del-grid{grid-template-columns:1fr}}
+
+/* ── FUND ALLOCATION NEW (v6.2) ── */
+.fan-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--shadow);margin-bottom:24px;background:var(--bg2)}
+.fan-wrap table{table-layout:auto;width:100%;border-collapse:collapse}
+.fan-wrap thead th{padding:7px 8px;font-size:10px;white-space:nowrap}
+.fan-wrap thead tr.fan-sub th{background:var(--navy3);font-size:9px;text-align:center;padding:5px 6px}
+.fan-wrap thead th.grp{text-align:center;border-left:1px solid rgba(255,255,255,.18)}
+.fan-wrap td{padding:6px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fan-wrap td.r{text-align:right}.fan-wrap td.c{text-align:center}
+.fan-wrap td.gl{border-left:1px solid var(--border)}
+.fan-lot{width:52px;height:28px;text-align:center;border:1px solid var(--border2);border-radius:6px;
+  background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;font-family:inherit}
+.fan-lot:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.fan-lot.has{background:var(--blue-lt);border-color:var(--blue)}
+.fan-sub-amt{font-size:10px;color:var(--text2);margin-top:2px}
+.fan-l{font-weight:700}
+.fan-avail{color:var(--blue)}
+.fan-alloc{color:var(--navy)}
+.fan-bal-pos{color:var(--green)}
+.fan-bal-neg{color:var(--red)}
+tr.fan-over td{background:var(--red-lt) !important}
+.fan-warn{color:var(--red);font-size:14px;vertical-align:middle;margin-right:3px}
+.fan-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:24px}
+.fan-bar-row{display:grid;grid-template-columns:150px 1fr 150px;align-items:center;gap:10px;margin:7px 0}
+.fan-bar-lbl{font-size:12px;font-weight:600;text-align:right}
+.fan-bar-lbl small{display:block;font-size:10px;font-weight:500;color:var(--text2)}
+.fan-bar-track{height:22px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.fan-bar-fill{height:100%;border-radius:5px;min-width:2px;transition:width .3s}
+.fan-bar-fill.i{background:#1565c0}.fan-bar-fill.p{background:#d97706}
+.fan-bar-val{font-size:12px;font-weight:700}
+.fan-bar-val small{font-weight:500;color:var(--text2);margin-left:4px}
+.fan-legend{display:flex;gap:16px;font-size:11px;color:var(--text2);margin-bottom:8px}
+.fan-legend span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fan-cap{width:84px;height:30px;text-align:right;border:1px solid var(--border2);border-radius:6px;
+  padding:0 8px;background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;font-family:inherit}
+.fan-cap:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.fan-cap:disabled{opacity:.4}
+.fan-set-cell{display:flex;align-items:center;justify-content:center;gap:8px}
+.fan-na{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer}
+.fan-set-na td{opacity:.75}
+.fan-note{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -453,7 +494,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
       <div class="brand">
         <i class="ti ti-chart-candle" style="font-size:22px"></i>
         SKVK <span class="accent">Margin Availability</span>
-        <span class="vbadge">v6.1</span>
+        <span class="vbadge">v6.2</span>
       </div>
     </div>
     <div class="topbar-right">
@@ -468,6 +509,7 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
   <div class="tabs">
     <div class="tab active" id="tab-entry"    onclick="goTab('entry')"><i class="ti ti-layout-dashboard"></i> Funds Dashboard</div>
     <div class="tab"        id="tab-slicing"  onclick="goTab('slicing')"><i class="ti ti-chart-pie"></i> Fund Allocation</div>
+    <div class="tab"        id="tab-fanew"    onclick="goTab('fanew')"><i class="ti ti-chart-bar"></i> Fund Allocation New</div>
     <div class="tab"        id="tab-withdraw" onclick="goTab('withdraw')"><i class="ti ti-cash-banknote"></i> Payin / Payout</div>
     <div class="tab"        id="tab-history"  onclick="goTab('history')"><i class="ti ti-history"></i> Fund History</div>
     <div class="tab"        id="tab-settings" onclick="goTab('settings')"><i class="ti ti-settings"></i> App Settings</div>
@@ -631,6 +673,29 @@ select.cell-input{cursor:pointer; appearance:none; padding:0; height:28px;}
         </table>
       </div>
     </div>
+  </div>
+
+  <!-- ══ FUND ALLOCATION NEW PANEL (v6.2) ══ -->
+  <div id="panel-fanew" class="content" style="display:none">
+    <div class="wd-ledger-hdr">
+      <h2><i class="ti ti-building-bank" style="color:var(--navy);font-size:16px"></i> Fund Allocation New — Lots per Account</h2>
+      <div class="fan-note"><i class="ti ti-info-circle"></i> Allocated = Lots × Capital per Lot. All amounts in Lakhs.</div>
+    </div>
+    <div class="fan-wrap"><table id="fanAccTable"><tbody><tr><td style="text-align:center;padding:24px;color:var(--text2)"><i class="ti ti-refresh spin"></i> Loading…</td></tr></tbody></table></div>
+
+    <div class="wd-ledger-hdr">
+      <h2><i class="ti ti-chart-bar" style="color:var(--amber);font-size:16px"></i> Total Allocation by Segment</h2>
+    </div>
+    <div class="fan-card">
+      <div class="fan-legend"><span><i style="background:#1565c0"></i>Intraday</span><span><i style="background:#d97706"></i>Positional</span></div>
+      <div id="fanChart"></div>
+    </div>
+
+    <div class="wd-ledger-hdr">
+      <h2><i class="ti ti-settings" style="color:var(--green);font-size:16px"></i> Capital per Lot Settings</h2>
+      <div class="fan-note"><i class="ti ti-info-circle"></i> Enter capital for 1 lot in Lakhs (e.g. 2.50). Tick NA to hide that combination from all accounts.</div>
+    </div>
+    <div class="fan-wrap" style="max-width:620px"><table id="fanSetTable"></table></div>
   </div>
 
   <!-- ══ HISTORY PANEL ══ -->
@@ -1296,7 +1361,7 @@ function removeAllowedEmail(key, email) {
 
 // ══ TABS ══
 function goTab(t) {
-  ['entry','slicing','history','settings','withdraw'].forEach(p=>{
+  ['entry','slicing','fanew','history','settings','withdraw'].forEach(p=>{
     var el=document.getElementById('panel-'+p);
     if(el) el.style.display=p===t?'block':'none';
     var tb=document.getElementById('tab-'+p);
@@ -1306,6 +1371,7 @@ function goTab(t) {
   if(t==='settings'){ renderAccList(); loadAllowedEmails(); }
   if(t==='slicing'){ renderSlicing(); renderBasketTable(); renderAccBasketTable(); }
   if(t==='withdraw') initWithdrawTab();
+  if(t==='fanew') renderFaNew();
 }
 
 // ══ LOAD LATEST ══
@@ -1343,6 +1409,7 @@ function loadLatest() {
       if(!editing) latestPerAccount[id] = fresh[id];
     });
     renderTable();
+    faNewRefreshIfVisible();
   });
 }
 
@@ -3117,6 +3184,247 @@ async function deleteWithdrawal(key){
 }
 
 // ══ FIREBASE DB INIT — called only after auth granted ══
+// ══ FUND ALLOCATION NEW (v6.2) ══
+// Firebase: margin/fundAllocNew/settings/{SEG_STYLE} = {cap: lakhs per lot, na: bool}
+//           margin/fundAllocNew/lots/{accountId}/{SEG_STYLE} = lots (integer)
+var FAN_SEGMENTS = [
+  {k:'NIFTY',  n:'NIFTY'},
+  {k:'SENSEX', n:'SENSEX'},
+  {k:'BNF',    n:'BNF'},
+  {k:'GOLD',   n:'GOLD'},
+  {k:'CRUDE',  n:'CRUDE'},
+  {k:'NG',     n:'NG'},
+  {k:'SILVER', n:'SILVER'}
+];
+var FAN_STYLES = [{k:'I', n:'Intraday'}, {k:'P', n:'Positional'}];
+var faNewSettings = {};
+var faNewLots     = {};
+
+function faKey(seg, sty){ return seg+'_'+sty; }
+function faL(n){ return (Number(n)||0).toFixed(2)+' L'; }
+function faCap(key){ var s=faNewSettings[key]||{}; return parseFloat(s.cap)||0; }
+function faIsNA(key){ return !!(faNewSettings[key]||{}).na; }
+function faLots(accId, key){ return parseInt((faNewLots[accId]||{})[key])||0; }
+function faActiveCombos(){
+  var out=[];
+  FAN_SEGMENTS.forEach(sg=>{
+    FAN_STYLES.forEach(st=>{
+      var key=faKey(sg.k,st.k);
+      if(!faIsNA(key)) out.push({key:key, seg:sg, sty:st});
+    });
+  });
+  return out;
+}
+function faAccounts(){
+  return Object.entries(accounts).filter(([id,a])=>!a.archived);
+}
+function faAvailLakh(id){
+  var a=accounts[id]||{}, e=latestPerAccount[id]||{};
+  var isBank=a.accType==='bank';
+  var am=(parseFloat(e.cash)||0)+(isBank?0:(parseFloat(e.collateralEquity)||0))+(isBank?0:(parseFloat(e.collateralLiquid)||0));
+  return am/100000;
+}
+function faAllocLakh(id){
+  return faActiveCombos().reduce((s,c)=>s+faLots(id,c.key)*faCap(c.key),0);
+}
+// Accepts "2.50", "2,50" (comma as decimal) or "1,25.50"
+function faParseLakh(str){
+  str=String(str||'').trim().replace(/[^\d.,]/g,'');
+  if(!str) return 0;
+  if(str.indexOf('.')<0 && str.indexOf(',')>=0){
+    var parts=str.split(',');
+    if(parts.length===2 && parts[1].length<=2) str=parts[0]+'.'+parts[1];
+    else str=str.replace(/,/g,'');
+  } else str=str.replace(/,/g,'');
+  var v=parseFloat(str);
+  return isNaN(v)||v<0 ? 0 : Math.round(v*100)/100;
+}
+
+function faNewRefreshIfVisible(){
+  var p=document.getElementById('panel-fanew');
+  if(!p || p.style.display==='none') return;
+  var act=document.activeElement;
+  if(act && p.contains(act) && (act.classList.contains('fan-lot')||act.classList.contains('fan-cap'))){
+    // user is typing: update figures without rebuilding the inputs
+    faUpdateFigures(); renderFaChart(); return;
+  }
+  renderFaNew();
+}
+
+function renderFaNew(){
+  renderFaAccTable();
+  renderFaChart();
+  renderFaSettings();
+}
+
+function renderFaAccTable(){
+  var tbl=document.getElementById('fanAccTable');
+  if(!tbl) return;
+  var combos=faActiveCombos();
+  var list=faAccounts();
+  if(!list.length){
+    tbl.innerHTML='<tbody><tr><td><div class="empty"><i class="ti ti-building-bank"></i><h3>No accounts configured</h3><p>Add accounts in <strong>App Settings</strong>.</p></div></td></tr></tbody>';
+    return;
+  }
+  // group active combos by segment for the header
+  var groups=[];
+  combos.forEach(c=>{
+    var g=groups.length?groups[groups.length-1]:null;
+    if(g && g.seg.k===c.seg.k) g.items.push(c); else groups.push({seg:c.seg, items:[c]});
+  });
+  var h1='<tr><th rowspan="2" style="width:40px">S.No</th><th rowspan="2">Account</th><th rowspan="2" class="r">Available</th>';
+  groups.forEach(g=>{ h1+=`<th class="grp" colspan="${g.items.length}">${esc(g.seg.n)}</th>`; });
+  h1+='<th rowspan="2" class="r">Allocated</th><th rowspan="2" class="r">Balance</th></tr>';
+  var h2='<tr class="fan-sub">';
+  groups.forEach(g=>g.items.forEach(c=>{
+    var cap=faCap(c.key);
+    h2+=`<th title="Capital per lot">${c.sty.n}<br><span style="font-weight:500;opacity:.8">${cap>0?cap.toFixed(2)+' L/lot':'cap not set'}</span></th>`;
+  }));
+  h2+='</tr>';
+  if(!combos.length) h2='';
+
+  var body=list.map(([id,a],i)=>{
+    var isBank=a.accType==='bank';
+    var badge=isBank?'<span style="font-size:9px;background:#0d7a3e;color:#fff;padding:1px 5px;border-radius:3px;margin-left:4px">BANK</span>':'';
+    var cells=combos.map((c,ci)=>{
+      var lots=faLots(id,c.key);
+      var gl=(ci===0||combos[ci-1].seg.k!==c.seg.k)?' gl':'';
+      return `<td class="c${gl}"><input type="number" min="0" step="1" inputmode="numeric" class="fan-lot${lots>0?' has':''}"
+        id="fan_lot_${id}_${c.key}" value="${lots>0?lots:''}" placeholder="0"
+        oninput="faOnLotInput('${id}','${c.key}',this)" onchange="faSaveLot('${id}','${c.key}',this)">
+        <div class="fan-sub-amt" id="fan_amt_${id}_${c.key}">${lots>0?faL(lots*faCap(c.key)):''}</div></td>`;
+    }).join('');
+    return `<tr id="fan_row_${id}">
+      <td class="c">${i+1}</td>
+      <td><div class="acc-name"><span id="fan_warn_${id}"></span>${esc(a.broker||'')} — ${esc(a.nickname||'')}${badge}</div>
+        <div class="acc-sub">${esc(a.clientId||'')}</div></td>
+      <td class="r fan-l fan-avail" id="fan_av_${id}"></td>
+      ${cells}
+      <td class="r fan-l fan-alloc gl" id="fan_al_${id}"></td>
+      <td class="r fan-l" id="fan_bal_${id}"></td>
+    </tr>`;
+  }).join('');
+
+  var tot=`<tr class="total-row"><td></td><td><strong>TOTAL</strong></td><td class="r" id="fan_tot_av"></td>`;
+  combos.forEach(c=>{ tot+=`<td class="c" id="fan_tot_${c.key}"></td>`; });
+  tot+=`<td class="r" id="fan_tot_al"></td><td class="r" id="fan_tot_bal"></td></tr>`;
+
+  tbl.innerHTML=`<thead>${h1}${h2}</thead><tbody>${body}${tot}</tbody>`;
+  faUpdateFigures();
+}
+
+function faUpdateFigures(){
+  var combos=faActiveCombos();
+  var tAv=0,tAl=0,segTot={};
+  faAccounts().forEach(([id])=>{
+    var av=faAvailLakh(id), al=faAllocLakh(id), bal=av-al;
+    tAv+=av; tAl+=al;
+    combos.forEach(c=>{
+      var l=faLots(id,c.key);
+      segTot[c.key]=(segTot[c.key]||0)+l;
+      var amt=document.getElementById('fan_amt_'+id+'_'+c.key);
+      if(amt) amt.textContent=l>0?faL(l*faCap(c.key)):'';
+    });
+    var e1=document.getElementById('fan_av_'+id); if(e1) e1.textContent=faL(av);
+    var e2=document.getElementById('fan_al_'+id); if(e2) e2.textContent=al>0?faL(al):'—';
+    var e3=document.getElementById('fan_bal_'+id);
+    if(e3){ e3.textContent=faL(bal); e3.className='r fan-l '+(bal<0?'fan-bal-neg':'fan-bal-pos'); }
+    var row=document.getElementById('fan_row_'+id); if(row) row.classList.toggle('fan-over', bal<0);
+    var w=document.getElementById('fan_warn_'+id);
+    if(w) w.innerHTML=bal<0?`<i class="ti ti-alert-triangle fan-warn" title="Over-allocated by ${faL(-bal)}"></i>`:'';
+  });
+  var set=(id,v)=>{ var el=document.getElementById(id); if(el) el.innerHTML=v; };
+  set('fan_tot_av', faL(tAv));
+  set('fan_tot_al', faL(tAl));
+  var tb=tAv-tAl;
+  set('fan_tot_bal', `<span style="color:${tb<0?'#ff8a80':'#a5d6a7'}">${faL(tb)}</span>`);
+  combos.forEach(c=>{
+    var lots=segTot[c.key]||0;
+    set('fan_tot_'+c.key, lots>0?`${lots} lots<div style="font-size:10px;font-weight:500;opacity:.8">${faL(lots*faCap(c.key))}</div>`:'—');
+  });
+}
+
+function faOnLotInput(id, key, el){
+  var v=parseInt(el.value); if(isNaN(v)||v<0) v=0;
+  if(!faNewLots[id]) faNewLots[id]={};
+  faNewLots[id][key]=v;
+  el.classList.toggle('has', v>0);
+  faUpdateFigures(); renderFaChart();
+}
+
+async function faSaveLot(id, key, el){
+  if(!db) return;
+  var v=parseInt(el.value); if(isNaN(v)||v<0) v=0;
+  el.value=v>0?v:'';
+  try{
+    await db.ref('margin/fundAllocNew/lots/'+id+'/'+key).set(v>0?v:null);
+  }catch(e){ toast('Save failed: '+e.message, true); }
+}
+
+function renderFaChart(){
+  var el=document.getElementById('fanChart');
+  if(!el) return;
+  var combos=faActiveCombos();
+  if(!combos.length){ el.innerHTML='<div style="font-size:12px;color:var(--text2);padding:10px 0">All combinations are marked NA.</div>'; return; }
+  var accs=faAccounts();
+  var data=combos.map(c=>{
+    var lots=accs.reduce((s,[id])=>s+faLots(id,c.key),0);
+    return {c:c, lots:lots, amt:lots*faCap(c.key)};
+  });
+  var max=Math.max.apply(null, data.map(d=>d.amt));
+  var total=data.reduce((s,d)=>s+d.amt,0);
+  el.innerHTML=data.map(d=>{
+    var w=max>0?(d.amt/max*100):0;
+    return `<div class="fan-bar-row">
+      <div class="fan-bar-lbl">${esc(d.c.seg.n)}<small>${d.c.sty.n}</small></div>
+      <div class="fan-bar-track"><div class="fan-bar-fill ${d.c.sty.k==='I'?'i':'p'}" style="width:${d.amt>0?w:0}%"></div></div>
+      <div class="fan-bar-val">${faL(d.amt)}<small>${d.lots} lot${d.lots===1?'':'s'}</small></div>
+    </div>`;
+  }).join('') + `<div class="fan-bar-row" style="border-top:1px solid var(--border);padding-top:8px;margin-top:10px">
+      <div class="fan-bar-lbl">TOTAL</div><div></div><div class="fan-bar-val" style="color:var(--navy)">${faL(total)}</div></div>`;
+}
+
+function renderFaSettings(){
+  var tbl=document.getElementById('fanSetTable');
+  if(!tbl) return;
+  var head='<thead><tr><th>Segment</th>'+FAN_STYLES.map(st=>`<th class="c">${st.n} <span style="font-weight:500;opacity:.8">(L / lot)</span></th>`).join('')+'</tr></thead>';
+  var body=FAN_SEGMENTS.map(sg=>{
+    var cells=FAN_STYLES.map(st=>{
+      var key=faKey(sg.k,st.k), cap=faCap(key), na=faIsNA(key);
+      return `<td class="c"><div class="fan-set-cell">
+        <input type="text" inputmode="decimal" class="fan-cap" id="fan_cap_${key}" value="${cap>0?cap.toFixed(2):''}" placeholder="0.00" ${na?'disabled':''}
+          onchange="faSaveCap('${key}',this)" onkeydown="if(event.key==='Enter'){this.blur()}">
+        <label class="fan-na"><input type="checkbox" ${na?'checked':''} onchange="faSaveNA('${key}',this.checked)"> NA</label>
+      </div></td>`;
+    }).join('');
+    return `<tr><td class="fan-l">${esc(sg.n)}</td>${cells}</tr>`;
+  }).join('');
+  tbl.innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+
+async function faSaveCap(key, el){
+  if(!db) return;
+  var v=faParseLakh(el.value);
+  el.value=v>0?v.toFixed(2):'';
+  if(!faNewSettings[key]) faNewSettings[key]={};
+  faNewSettings[key].cap=v;
+  try{
+    await db.ref('margin/fundAllocNew/settings/'+key).update({cap:v});
+    toast(key.replace('_I',' Intraday').replace('_P',' Positional')+' capital saved ✓');
+  }catch(e){ toast('Save failed: '+e.message, true); }
+  renderFaAccTable(); renderFaChart();
+}
+
+async function faSaveNA(key, checked){
+  if(!db) return;
+  if(!faNewSettings[key]) faNewSettings[key]={};
+  faNewSettings[key].na=!!checked;
+  renderFaNew();
+  try{
+    await db.ref('margin/fundAllocNew/settings/'+key).update({na:!!checked});
+  }catch(e){ toast('Save failed: '+e.message, true); }
+}
+
 function startApp(){
   try{ firebase.initializeApp(FIREBASE_CONFIG); }catch(e){}
   db = firebase.database();
@@ -3127,6 +3435,13 @@ function startApp(){
     populateHistAccSelect();
     if(Object.keys(latestPerAccount).length === 0){ loadLatest(); }
     else { renderTable(); }
+    faNewRefreshIfVisible();
+  });
+  db.ref('margin/fundAllocNew').on('value', snap=>{
+    var v = snap.val()||{};
+    faNewSettings = v.settings||{};
+    faNewLots     = v.lots||{};
+    faNewRefreshIfVisible();
   });
   db.ref('margin/baskets').on('value', snap=>{
     baskets = snap.val()||{};
